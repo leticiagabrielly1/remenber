@@ -1,0 +1,12 @@
+{% extends 'auth/_shell.html' %}{% block title %}Criar conta — {{ site.site_name }}{% endblock %}{% block heading %}Criar conta{% endblock %}
+{% block form %}<form method="post" action="{{ url_for('auth.register') }}" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Nome<input name="name" required maxlength="60" autocomplete="name" value="{{ form.get('name','') }}"></label>
+  <label>E-mail<input type="email" name="email" required autocomplete="email" value="{{ form.get('email','') }}"></label>
+  <label>Senha<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label>Confirmar senha<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+  <p class="field-hint">Mínimo de 8 caracteres, com letras e números.</p>
+  <label class="check-line"><input type="checkbox" name="remember" value="1"> Manter conectado</label>
+  <button class="btn btn-primary btn-lg" type="submit">Criar conta</button>
+  <p class="muted">Já tem conta? <a class="text-link" href="{{ url_for('auth.login_page') }}">Entrar</a></p>
+</form>{% endblock %}

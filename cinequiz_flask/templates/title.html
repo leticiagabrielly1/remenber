@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% from '_macros.html' import age_badge, card, stars %}
+{% block title %}{{ item.title }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+{% set in_list = item.id in state.list %}{% set liked = item.id in state.likes %}
+<article class="detail">
+  <header class="detail-hero">
+    <div class="detail-bg" style="{% if item.banner %}--img:url('{{ item.banner }}');{% endif %}--hue:{{ item.hue }}" aria-hidden="true"></div><div class="hero-shade" aria-hidden="true"></div>
+    <div class="detail-info">
+      <nav class="breadcrumb" aria-label="Você está em"><a href="{{ url_for('browse.home') }}">Início</a> › <a href="{{ url_for('browse.movies_page') }}">Filmes</a></nav>
+      {% if preview %}<p class="announcement">Pré-visualização administrativa: este título não está visível ao público.</p>{% endif %}
+      <h1>{{ item.title }}</h1>
+      <ul class="detail-meta"><li>{{ item.year }}</li>{% if item.duration %}<li>{{ item.duration }}</li>{% endif %}<li>{{ item.genre }}</li><li>{{ age_badge(item.age) }}</li><li class="star">★ {{ '%.1f'|format(item.rating) }}</li><li>{{ item.type_label }}</li></ul>
+      <p class="detail-synopsis">{{ item.description }}</p>
+      <div class="hero-buttons">
+        {% if playable %}<a class="btn btn-primary btn-lg" href="{{ url_for('player.watch_movie', cid=item.id) }}"><span aria-hidden="true">▶</span> {{ 'Continuar (' ~ resume.pct ~ '%)' if resume else 'Assistir' }}</a>
+        {% else %}<span class="btn btn-glass btn-lg disabled" aria-disabled="true">Vídeo ainda não disponível</span>{% endif %}
+        {% if item.trailer %}<button type="button" class="btn btn-glass btn-lg" data-trailer="{{ item.trailer }}" data-title="{{ item.title }}">Trailer</button>{% endif %}
+        <button type="button" class="btn btn-glass btn-lg" data-toggle="list" data-cid="{{ item.id }}" data-label-on="Na minha lista" data-label-off="Adicionar à minha lista" aria-pressed="{{ 'true' if in_list else 'false' }}"><span aria-hidden="true">{{ '✓' if in_list else '+' }}</span> <span class="lbl">{{ 'Na minha lista' if in_list else 'Adicionar à minha lista' }}</span></button>
+        <button type="button" class="btn btn-glass btn-lg" data-toggle="like" data-cid="{{ item.id }}" aria-pressed="{{ 'true' if liked else 'false' }}"><span aria-hidden="true">{{ '♥' if liked else '♡' }}</span> Curtir</button>
+        <button type="button" class="btn btn-glass btn-lg" data-share data-title="{{ item.title }}" data-url="{{ request.url }}"><span aria-hidden="true">↗</span> Compartilhar</button>
+      </div>
+    </div>
+  </header>
+  <section class="detail-body">
+    <div class="detail-cols">
+      {% if item.cover %}<img class="detail-poster" src="{{ item.cover }}" alt="Pôster de {{ item.title }}" onerror="this.remove()">{% endif %}
+      <dl class="credits">
+        <div><dt>Diretor</dt><dd>{{ item.director or 'Não informado' }}</dd></div>
+        <div><dt>Elenco</dt><dd>{{ item.cast_list or 'Não informado' }}</dd></div>
+        <div><dt>Gênero</dt><dd>{{ item.genre }}{% for c in categories if c != item.genre %}, {{ c }}{% endfor %}</dd></div>
+        <div><dt>Classificação</dt><dd>{{ 'Livre para todos os públicos' if item.age == 'Livre' else item.age ~ ' anos' }}</dd></div>
+        <div><dt>Visualizações</dt><dd>{{ item.views }} · {{ item.likes }} curtidas</dd></div>
+      </dl>
+    </div>
+    {% if profile %}{{ stars(item.id, my_rating, item.user_rating, item.user_rating_count) }}{% endif %}
+  </section>
+  {% if similar %}<section class="rail-section"><div class="rail-head"><h2>Filmes e séries semelhantes</h2></div><div class="grid">{% for s in similar[:8] %}{{ card(s, state) }}{% endfor %}</div></section>{% endif %}
+</article>
+{% include '_trailer.html' %}
+{% endblock %}

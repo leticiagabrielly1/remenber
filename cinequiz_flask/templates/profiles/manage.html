@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% from '_macros.html' import avatar %}
+{% block title %}Gerenciar perfis — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="who manage">
+  <h1>Gerenciar perfis</h1><p class="muted">Cada perfil tem histórico, lista, curtidas, notas, recomendações e progresso próprios. Máximo de {{ max_profiles }} por conta.</p>
+  {% macro pform(p) %}
+  <form method="post" class="pform" action="{{ url_for('profiles.edit', pid=p.id) if p else url_for('profiles.create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Nome<input name="name" maxlength="30" required value="{{ p.name if p else '' }}"></label>
+    <fieldset class="avatar-pick"><legend>Avatar</legend>{% for k, emoji, grad in avatars %}
+      <label class="av-opt"><input type="radio" name="avatar" value="{{ k }}" {{ 'checked' if (p and p.avatar == k) or (not p and loop.first) }}><span class="pavatar" style="--g:{{ grad }}">{{ emoji }}</span><span class="sr-only">{{ k }}</span></label>{% endfor %}</fieldset>
+    <label class="check-line"><input type="checkbox" name="is_kid" value="1" {{ 'checked' if p and p.is_kid }}> Perfil infantil (só classificação Livre e 10 anos, sem chat)</label>
+    <div class="row"><button class="btn btn-primary" type="submit">Salvar</button><a class="btn btn-glass" href="{{ url_for('profiles.manage') }}">Cancelar</a></div>
+  </form>{% endmacro %}
+  <ul class="manage-list">
+    {% for p in profiles %}<li class="manage-item">
+      {% if editing == p.id %}{{ pform(p) }}{% else %}
+      <div class="mi-id">{{ avatar(p, 'lg') }}<div><b>{{ p.name }}</b>{% if p.is_kid %} <span class="kid-tag">Infantil</span>{% endif %}</div></div>
+      <div class="row"><a class="btn btn-glass" href="{{ url_for('profiles.manage', editar=p.id) }}">Editar<span class="sr-only"> {{ p.name }}</span></a>
+        <form method="post" action="{{ url_for('profiles.delete', pid=p.id) }}" data-confirm="Excluir o perfil {{ p.name }} e todo o seu histórico, lista e curtidas?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline danger" type="submit">Excluir<span class="sr-only"> {{ p.name }}</span></button></form></div>{% endif %}</li>{% endfor %}
+    {% if profiles|length < max_profiles %}<li class="manage-item">{% if creating %}{{ pform(none) }}{% else %}<a class="btn btn-primary" href="{{ url_for('profiles.manage', novo=1) }}">+ Adicionar perfil</a>{% endif %}</li>{% endif %}
+  </ul>
+  <a class="btn btn-outline" href="{{ url_for('profiles.select') }}">Concluído</a>
+</section>
+{% endblock %}

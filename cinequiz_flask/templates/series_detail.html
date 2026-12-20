@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% from '_macros.html' import age_badge, card, stars %}
+{% block title %}{{ item.title }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+{% set in_list = item.id in state.list %}{% set liked = item.id in state.likes %}
+<article class="detail">
+  <header class="detail-hero">
+    <div class="detail-bg" style="{% if item.banner %}--img:url('{{ item.banner }}');{% endif %}--hue:{{ item.hue }}" aria-hidden="true"></div><div class="hero-shade" aria-hidden="true"></div>
+    <div class="detail-info">
+      <nav class="breadcrumb" aria-label="Você está em"><a href="{{ url_for('browse.home') }}">Início</a> › <a href="{{ url_for('browse.series_list') }}">Séries</a></nav>
+      {% if preview %}<p class="announcement">Pré-visualização administrativa: este título não está visível ao público.</p>{% endif %}
+      <h1>{{ item.title }}</h1>
+      <ul class="detail-meta"><li>{{ item.year }}</li><li>{{ seasons|length }} {{ 'temporada' if seasons|length == 1 else 'temporadas' }}</li><li>{{ item.genre }}</li><li>{{ age_badge(item.age) }}</li><li class="star">★ {{ '%.1f'|format(item.rating) }}</li></ul>
+      <p class="detail-synopsis">{{ item.description }}</p>
+      <p class="detail-synopsis small">{% if item.cast_list %}<b>Elenco:</b> {{ item.cast_list }}{% endif %}{% if item.director %} · <b>Criação:</b> {{ item.director }}{% endif %}</p>
+      <div class="hero-buttons">
+        {% if start_ep %}{% if profile or not user %}<a class="btn btn-primary btn-lg" href="{{ url_for('player.watch_episode', sid=item.db_id, eid=start_ep.id) }}"><span aria-hidden="true">▶</span> {{ 'Continuar' if resuming else 'Assistir' }} T{{ start_ep.season_number }}:E{{ start_ep.number }}</a>{% endif %}
+        {% else %}<span class="btn btn-glass btn-lg disabled" aria-disabled="true">Nenhum episódio com vídeo ainda</span>{% endif %}
+        {% if item.trailer %}<button type="button" class="btn btn-glass btn-lg" data-trailer="{{ item.trailer }}" data-title="{{ item.title }}">Trailer</button>{% endif %}
+        <button type="button" class="btn btn-glass btn-lg" data-toggle="list" data-cid="{{ item.id }}" data-label-on="Na minha lista" data-label-off="Adicionar à minha lista" aria-pressed="{{ 'true' if in_list else 'false' }}"><span aria-hidden="true">{{ '✓' if in_list else '+' }}</span> <span class="lbl">{{ 'Na minha lista' if in_list else 'Adicionar à minha lista' }}</span></button>
+        <button type="button" class="btn btn-glass btn-lg" data-toggle="like" data-cid="{{ item.id }}" aria-pressed="{{ 'true' if liked else 'false' }}"><span aria-hidden="true">{{ '♥' if liked else '♡' }}</span> Curtir</button>
+        <button type="button" class="btn btn-glass btn-lg" data-share data-title="{{ item.title }}" data-url="{{ request.url }}"><span aria-hidden="true">↗</span> Compartilhar</button>
+      </div>
+    </div>
+  </header>
+  <section class="detail-body">
+    <div class="season-bar"><h2>Episódios</h2>
+      {% if seasons %}<form method="get"><label class="sr-only" for="seasonSel">Temporada</label><select id="seasonSel" name="temporada" onchange="this.form.submit()">
+        {% for n, t in seasons %}<option value="{{ n }}" {{ 'selected' if n == season }}>Temporada {{ n }}{{ ' — ' ~ t if t }}</option>{% endfor %}</select><noscript><button class="btn btn-glass">Ir</button></noscript></form>{% endif %}</div>
+    <ol class="episodes">{% for e in episodes %}
+      <li class="episode"><span class="ep-num">{{ e.number }}</span>
+        <a class="ep-thumb" href="{{ url_for('player.watch_episode', sid=item.db_id, eid=e.id) }}" aria-hidden="true" tabindex="-1">{% if e.thumb_url %}<img src="{{ e.thumb_url }}" alt="" loading="lazy">{% else %}<span>▶</span>{% endif %}{% if e.pct %}<i class="rcard-progress"><b style="width:{{ e.pct }}%"></b></i>{% endif %}</a>
+        <div class="ep-copy"><h3>{{ e.title }} <small>{{ e.duration }}</small></h3><p>{{ e.description }}</p></div>
+        {% if e.has_video %}<a class="btn btn-glass" href="{{ url_for('player.watch_episode', sid=item.db_id, eid=e.id) }}">▶ Assistir<span class="sr-only"> episódio {{ e.number }}</span></a>{% else %}<span class="muted">Sem vídeo</span>{% endif %}</li>
+    {% else %}<li class="muted">Nenhum episódio publicado nesta temporada.</li>{% endfor %}</ol>
+    {% if profile %}{{ stars(item.id, my_rating, item.user_rating, item.user_rating_count) }}{% endif %}
+  </section>
+  {% if similar %}<section class="rail-section"><div class="rail-head"><h2>Títulos semelhantes</h2></div><div class="grid">{% for s in similar[:8] %}{{ card(s, state) }}{% endfor %}</div></section>{% endif %}
+</article>
+{% include '_trailer.html' %}
+{% endblock %}

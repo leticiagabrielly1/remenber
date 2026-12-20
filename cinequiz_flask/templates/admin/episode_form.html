@@ -1,0 +1,11 @@
+{% extends 'admin/base.html' %}{% block title %}Episódio{% endblock %}
+{% block content %}<p><a href="{{ url_for('admin.series_manage', sid=item.id) }}">← {{ item.title }}</a></p><h1>{{ 'Editar' if editing else 'Novo' }} episódio — Temporada {{ season.number }}</h1>
+{% if error_list %}<div class="flash error" role="alert"><ul>{% for e in error_list %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="panel grid2"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Número *<input type="number" name="number" min="1" max="999" value="{{ form.get('number','') }}" required></label><label>Título *<input name="title" value="{{ form.get('title','') }}" required></label>
+<label>Duração<input name="duration" value="{{ form.get('duration','') }}" placeholder="24 min"></label><label class="check"><input type="checkbox" name="published" value="1" {{ 'checked' if form.get('published') }}> Publicado</label>
+<label class="full">Sinopse<textarea name="description" rows="3">{{ form.get('description','') }}</textarea></label>
+<label>Miniatura (upload)<input type="file" name="thumb_file" accept="image/*"></label><label>…ou endereço<input name="thumb_url" value="{{ form.get('thumb_url','') }}"></label>
+<label>Início da introdução (s)<input type="number" name="intro_start" min="0" value="{{ form.get('intro_start', 0) }}"></label><label>Fim da introdução (s)<input type="number" name="intro_end" min="0" value="{{ form.get('intro_end', 0) }}"><small>0 = sem botão “Pular introdução”.</small></label>
+<div class="full actions"><button class="btn primary">Salvar</button><a class="btn" href="{{ url_for('admin.series_manage', sid=item.id) }}">Cancelar</a></div></form>
+{% if editing %}{% include 'admin/_media.html' %}{% else %}<p class="muted">Salve o episódio para cadastrar vídeos e legendas.</p>{% endif %}{% endblock %}

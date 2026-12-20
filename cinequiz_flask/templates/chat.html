@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}{{ room.name }} — Salas de chat — Remember{% endblock %}{% block content %}
+<section class="subpage-hero chat-hero"><span class="eyebrow">COMUNIDADE REMEMBER</span><h1>Sala de <em>conversa.</em></h1><p>Recomendações, teorias e aquela conversa depois dos créditos.</p></section>
+<section class="chat-layout">
+  <nav class="chat-sidebar" aria-label="Salas de conversa">
+    <span class="eyebrow" id="roomsLabel">SALAS</span>
+    <ul class="room-list" aria-labelledby="roomsLabel">
+      {% for r in rooms %}<li><a class="room-option {% if r.id == room.id %}active{% endif %}" href="{{ url_for('social.room_page', slug=r.slug) }}" {% if r.id == room.id %}aria-current="page"{% endif %}><i aria-hidden="true"></i> {{ r.name }}</a></li>{% endfor %}
+    </ul>
+    <div class="room-guidelines"><b>Convivência</b><p>Seja gentil, não compartilhe dados pessoais e mantenha a conversa apropriada para todas as idades.</p></div>
+    {% if participants %}<div class="room-guidelines"><b>Quem já participou</b><p>{% for p in participants %}{{ p['name'] }}{{ ', ' if not loop.last }}{% endfor %}</p></div>{% endif %}
+  </nav>
+  <div class="chat-main" id="conversa" data-room="{{ room.slug }}" data-last-id="{{ last_id }}" data-messages-url="{{ url_for('social.room_messages', slug=room.slug) }}" data-send-url="{{ url_for('social.chat_message', slug=room.slug) }}">
+    <div class="chat-main-head"><div><span class="online-dot" aria-hidden="true"></span><h2 class="chat-room-name">{{ room.name }}</h2><small>{{ room.description }}</small></div><span class="chat-count" id="chatStatus" role="status">Conectado</span></div>
+    <div class="messages-list" id="messagesList" role="log" aria-live="polite" aria-relevant="additions" aria-label="Mensagens da sala {{ room.name }}" tabindex="0">
+      {% for message in messages %}<article class="message"><span class="message-avatar" aria-hidden="true">{{ message.initial }}</span><div><b>{{ message.name }}</b> <small>{{ message.created_at }}</small><p>{{ message.body }}</p></div></article>{% else %}<div class="chat-empty" id="chatEmpty"><span aria-hidden="true">☏</span><h3>A conversa começa com você</h3><p>Entre na sua conta para compartilhar uma recomendação.</p></div>{% endfor %}
+    </div>
+    <form class="chat-compose" id="chatForm" method="post" action="{{ url_for('social.chat_message', slug=room.slug) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="sr-only" for="chatInput">Escreva uma mensagem (até 500 caracteres)</label>
+      <input id="chatInput" name="message" maxlength="500" autocomplete="off" placeholder="Escreva uma mensagem..." required {% if not user %}disabled{% endif %}>
+      {% if user %}<button type="submit" class="btn btn-primary">Enviar <span aria-hidden="true">➤</span></button>{% else %}<a class="btn btn-primary" href="{{ url_for('auth.login_page') }}">Entrar para enviar</a>{% endif %}
+    </form>
+    {% if not user %}<p class="chat-login-note">Entre na sua conta para participar da conversa.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

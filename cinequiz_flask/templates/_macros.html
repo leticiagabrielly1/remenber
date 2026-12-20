@@ -1,0 +1,52 @@
+{% macro avatar(p, size='') %}{% set a = avatar_info(p['avatar']) %}<span class="pavatar {{ size }}" style="--g:{{ a.gradient }}" aria-hidden="true">{{ a.emoji }}</span>{% endmacro %}
+
+{% macro age_badge(age) %}<span class="age-tag age-{{ age }}" title="{% if age == 'Livre' %}Classificação livre{% else %}Classificação {{ age }} anos{% endif %}">{{ age }}</span>{% endmacro %}
+
+{% macro card(item, state, big=False) %}
+{% set in_list = item.id in state.list %}{% set liked = item.id in state.likes %}
+<article class="rcard {{ 'big' if big }}" data-cid="{{ item.id }}">
+  <a class="rcard-poster" href="{{ item.resume_url or item.url }}" style="--h:{{ item.hue }}" tabindex="-1" aria-hidden="true">
+    <span class="rcard-fallback">{{ item.title }}</span>
+    {% if item.cover %}<img loading="lazy" src="{{ item.cover }}" alt="" onerror="this.remove()">{% endif %}
+    {{ age_badge(item.age) }}
+    {% if item.progress is defined %}<span class="rcard-progress"><i style="width:{{ item.progress }}%"></i></span>{% endif %}
+  </a>
+  <div class="rcard-body">
+    <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+    <p class="rcard-meta">{{ item.year }} · {{ item.genre }} · {{ item.type_label }}{% if item.rating %} · <span class="star">★ {{ '%.1f'|format(item.rating) }}</span>{% endif %}</p>
+    {% if item.resume_label %}<p class="rcard-reason">{{ item.resume_label }}</p>{% elif item.reason %}<p class="rcard-reason">{{ item.reason }}</p>{% endif %}
+    <div class="rcard-actions">
+      <a class="ico primary" href="{{ item.resume_url or item.url }}" aria-label="{{ 'Continuar' if item.resume_url else 'Ver' }} {{ item.title }}"><span aria-hidden="true">▶</span></a>
+      <button type="button" class="ico {{ 'on' if in_list }}" data-toggle="list" data-cid="{{ item.id }}" aria-pressed="{{ 'true' if in_list else 'false' }}" aria-label="Minha lista: {{ item.title }}"><span aria-hidden="true">{{ '✓' if in_list else '+' }}</span></button>
+      <button type="button" class="ico {{ 'on' if liked }}" data-toggle="like" data-cid="{{ item.id }}" aria-pressed="{{ 'true' if liked else 'false' }}" aria-label="Curtir: {{ item.title }}"><span aria-hidden="true">{{ '♥' if liked else '♡' }}</span></button>
+      <a class="ico" href="{{ item.url }}" aria-label="Mais informações sobre {{ item.title }}"><span aria-hidden="true">ⓘ</span></a>
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro rail(rid, title, items, state) %}
+<section class="rail-section" aria-labelledby="rail-{{ rid }}">
+  <div class="rail-head"><h2 id="rail-{{ rid }}">{{ title }}</h2>
+    <div class="rail-arrows"><button type="button" class="round-btn" data-scroll="-1" data-target="rail-list-{{ rid }}" aria-label="Voltar em {{ title }}"><span aria-hidden="true">‹</span></button><button type="button" class="round-btn" data-scroll="1" data-target="rail-list-{{ rid }}" aria-label="Avançar em {{ title }}"><span aria-hidden="true">›</span></button></div></div>
+  <div class="rail" id="rail-list-{{ rid }}" role="list" tabindex="-1">{% for it in items %}<div class="rail-item" role="listitem">{{ card(it, state) }}</div>{% endfor %}</div>
+</section>
+{% endmacro %}
+
+{% macro pager(page, pages, endpoint, query) %}
+{% if pages > 1 %}<nav class="pager" aria-label="Paginação">
+  {% if page > 1 %}<a class="btn btn-glass" href="{{ url_for(endpoint, pagina=page-1, **query) }}">← Anterior</a>{% endif %}
+  <span>Página {{ page }} de {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-glass" href="{{ url_for(endpoint, pagina=page+1, **query) }}">Próxima →</a>{% endif %}
+</nav>{% endif %}
+{% endmacro %}
+
+{% macro stars(item_id, my_rating, avg, count) %}
+<div class="rating-box" data-rate-cid="{{ item_id }}">
+  <label for="rate-{{ item_id }}">Sua nota</label>
+  <select id="rate-{{ item_id }}" data-rate>
+    <option value="">Avaliar…</option>{% for n in range(10, -1, -1) %}<option value="{{ n }}" {{ 'selected' if my_rating == n }}>{{ n }}</option>{% endfor %}
+  </select>
+  <span class="rating-avg" data-rate-avg>{% if avg %}Média dos perfis: ★ {{ avg }} ({{ count }}){% else %}Seja o primeiro a avaliar{% endif %}</span>
+</div>
+{% endmacro %}

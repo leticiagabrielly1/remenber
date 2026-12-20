@@ -1,0 +1,8 @@
+{% extends 'auth/_shell.html' %}{% block title %}Minha conta — {{ site.site_name }}{% endblock %}{% block heading %}Minha conta{% endblock %}
+{% block form %}<dl class="credits"><div><dt>Nome</dt><dd>{{ user['name'] }}</dd></div><div><dt>E-mail</dt><dd>{{ user['email'] }} — {{ 'confirmado' if user['email_verified'] else 'não confirmado' }}</dd></div><div><dt>Perfis</dt><dd>{{ profile_count }} · <a class="text-link" href="{{ url_for('profiles.manage') }}">gerenciar</a></dd></div></dl>
+<h2>Alterar senha</h2>
+<form method="post" action="{{ url_for('auth.change_password') }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Senha atual<input type="password" name="current_password" required autocomplete="current-password"></label>
+  <label>Nova senha<input type="password" name="new_password" minlength="8" required autocomplete="new-password"></label>
+  <label>Confirmar nova senha<input type="password" name="new_password2" minlength="8" required autocomplete="new-password"></label>
+  <button class="btn btn-primary" type="submit">Alterar senha</button></form>{% endblock %}

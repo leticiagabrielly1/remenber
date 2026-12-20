@@ -1,0 +1,20 @@
+{% extends 'admin/base.html' %}{% block title %}Dashboard{% endblock %}
+{% block content %}<h1>Dashboard</h1>
+<section class="stats" aria-label="Totais">
+{% for label, key in [('Usuários','users'),('Perfis','profiles'),('Filmes','movies'),('Séries','series'),('Episódios','episodes'),('Visualizações','views'),('Usuários ativos (30 dias)','active_users'),('Publicados','published'),('Rascunhos','drafts')] %}
+<div class="stat"><b>{{ stats[key] }}</b><span>{{ label }}</span></div>{% endfor %}</section>
+<section class="charts">
+  <figure class="panel"><figcaption>Crescimento de usuários (30 dias)</figcaption><div class="chart" data-chart="line" data-key="growth"></div></figure>
+  <figure class="panel"><figcaption>Visualizações por dia (30 dias)</figcaption><div class="chart" data-chart="bars" data-key="views"></div></figure>
+  <figure class="panel"><figcaption>Conteúdos populares</figcaption><div class="chart" data-chart="hbars" data-key="popular"></div></figure>
+  <figure class="panel"><figcaption>Categorias (gêneros) mais assistidas</figcaption><div class="chart" data-chart="hbars" data-key="genres"></div></figure>
+</section>
+<section class="cols">
+  <div class="panel"><h2>Mais assistidos</h2><ol>{% for i, c in top_viewed %}<li>{{ i.title }} <b>{{ c }}</b></li>{% else %}<li class="muted">Sem visualizações ainda.</li>{% endfor %}</ol></div>
+  <div class="panel"><h2>Mais curtidos</h2><ol>{% for i, c in top_liked %}<li>{{ i.title }} <b>{{ c }}</b></li>{% else %}<li class="muted">Sem curtidas ainda.</li>{% endfor %}</ol></div>
+  <div class="panel"><h2>Cadastros recentes</h2><ul>{% for u in recent_users %}<li>{% if 'users' in admin_perms %}<a href="{{ url_for('admin.user_detail', uid=u.id) }}">{{ u.name }}</a>{% else %}{{ u.name }}{% endif %} <span class="muted">{{ u.created_at|localtime(False) }}</span></li>{% endfor %}</ul></div>
+  <div class="panel"><h2>Adicionados recentemente</h2><ul>{% for i in recent_items %}<li>{{ i.title }} <span class="badge {{ 'ok' if i.published else 'draft' }}">{{ 'publicado' if i.published else 'rascunho' }}</span></li>{% endfor %}</ul></div>
+</section>
+<script type="application/json" id="chartData">{{ charts|tojson }}</script>
+<p><a class="btn primary" href="{{ url_for('admin.movie_new') }}">+ Filme</a> <a class="btn" href="{{ url_for('admin.series_new') }}">+ Série</a></p>
+{% endblock %}

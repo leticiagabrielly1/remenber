@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from '_macros.html' import avatar %}
+{% block title %}Quem está assistindo? — {{ site.site_name }}{% endblock %}
+{% block body_class %}profiles-page{% endblock %}{% block footer %}{% endblock %}
+{% block content %}
+<section class="who">
+  <h1>Quem está assistindo?</h1>
+  <ul class="who-list">
+    {% for p in profiles %}<li><form method="post" action="{{ url_for('profiles.choose', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="who-btn">{{ avatar(p, 'xl') }}<span class="who-name">{{ p.name }}</span>{% if p.is_kid %}<span class="kid-tag">Infantil</span>{% endif %}</button></form></li>{% endfor %}
+    {% if profiles|length < max_profiles %}<li><a class="who-btn" href="{{ url_for('profiles.manage', novo=1) }}"><span class="pavatar xl add" aria-hidden="true">+</span><span class="who-name">Adicionar perfil</span></a></li>{% endif %}
+  </ul>
+  <a class="btn btn-outline" href="{{ url_for('profiles.manage') }}">Gerenciar perfis</a>
+</section>
+{% endblock %}

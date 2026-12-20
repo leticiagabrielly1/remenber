@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }}{{ ' — ' ~ episode.title if episode }} — {{ site.site_name }}{% endblock %}
+{% block body_class %}watch-page{% endblock %}
+{% block splash %}{% endblock %}{% block footer %}{% endblock %}
+{% block content %}
+<section class="watch" aria-label="Player de vídeo">
+  <div class="watch-top"><a class="btn btn-glass" href="{{ config.backUrl }}">← Voltar</a><h1>{{ item.title }}{% if config.subtitle %} <small>{{ config.subtitle }}</small>{% endif %}</h1></div>
+  {% if config.sources %}
+  <div class="player" id="player" tabindex="-1" data-config='{{ config|tojson }}'>
+    <video id="video" playsinline preload="metadata" poster="{{ config.poster }}" aria-label="Vídeo: {{ item.title }}"></video>
+    <div class="player-overlay" id="pOverlay"><button type="button" class="p-big" id="pBig" aria-label="Reproduzir">▶</button></div>
+    <div class="p-status" id="pStatus" role="status" aria-live="polite"></div>
+    <button type="button" class="p-skip" id="pSkip" hidden>Pular introdução ⏭</button>
+    <div class="p-next" id="pNext" hidden><span id="pNextText"></span><button type="button" class="btn btn-primary" id="pNextGo">Próximo agora</button><button type="button" class="btn btn-glass" id="pNextCancel">Cancelar</button></div>
+    <div class="p-controls" id="pControls">
+      <div class="p-seek"><input type="range" id="pSeek" min="0" max="1000" value="0" step="1" aria-label="Barra de progresso"><div class="p-buffer" id="pBuffer"></div></div>
+      <div class="p-row">
+        <button type="button" id="pPlay" aria-label="Reproduzir">▶</button>
+        <button type="button" id="pBack" aria-label="Retroceder 10 segundos">⟲10</button><button type="button" id="pFwd" aria-label="Avançar 10 segundos">10⟳</button>
+        <button type="button" id="pMute" aria-label="Silenciar">🔊</button><input type="range" id="pVol" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+        <span class="p-time" id="pTime">0:00 / 0:00</span><span class="p-spacer"></span>
+        {% if config.prev %}<a class="p-btn" href="{{ config.prev.url }}" aria-label="Episódio anterior">⏮</a>{% endif %}{% if config.next %}<a class="p-btn" href="{{ config.next.url }}" aria-label="Próximo episódio">⏭</a>{% endif %}
+        <div class="p-menu"><button type="button" data-menu="speed" aria-haspopup="true" aria-expanded="false">Velocidade</button><ul hidden id="menu-speed" role="menu"></ul></div>
+        <div class="p-menu"><button type="button" data-menu="quality" aria-haspopup="true" aria-expanded="false">Qualidade</button><ul hidden id="menu-quality" role="menu"></ul></div>
+        <div class="p-menu"><button type="button" data-menu="audio" aria-haspopup="true" aria-expanded="false">Áudio</button><ul hidden id="menu-audio" role="menu"></ul></div>
+        <div class="p-menu"><button type="button" data-menu="subs" aria-haspopup="true" aria-expanded="false">Legendas</button><ul hidden id="menu-subs" role="menu"></ul></div>
+        <button type="button" id="pFull" aria-label="Tela cheia">⛶</button>
+      </div>
+    </div>
+  </div>
+  <p class="player-hint">Atalhos: <kbd>Espaço</kbd> pausa · <kbd>←</kbd>/<kbd>→</kbd> ±10s · <kbd>↑</kbd>/<kbd>↓</kbd> volume · <kbd>F</kbd> tela cheia · <kbd>M</kbd> mudo</p>
+  {% else %}
+  <div class="player-empty"><span aria-hidden="true">🎞️</span><h2>Reprodução ainda não disponível</h2><p>O administrador ainda não cadastrou um vídeo autorizado para este título.</p><a class="btn btn-primary" href="{{ config.backUrl }}">Voltar aos detalhes</a></div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}{% if config.sources %}<script src="{{ url_for('static', filename='js/player.js') }}"></script>{% endif %}{% endblock %}

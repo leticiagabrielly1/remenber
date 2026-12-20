@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from '_macros.html' import card %}
+{% block title %}{{ title }} — {{ site.site_name }}{% endblock %}
+{% block content %}<section class="browse"><header class="browse-head"><div><span class="eyebrow" role="status">{{ items|length }} {{ 'TÍTULO' if items|length == 1 else 'TÍTULOS' }} · PERFIL {{ profile['name']|upper }}</span><h1>{{ title }}</h1></div>
+  <nav class="lib-tabs" aria-label="Área pessoal"><a href="{{ url_for('library.my_list') }}" {{ 'aria-current=page' if request.endpoint == 'library.my_list' }}>Minha lista</a><a href="{{ url_for('library.liked') }}" {{ 'aria-current=page' if request.endpoint == 'library.liked' }}>Curtidos</a><a href="{{ url_for('library.history') }}">Histórico</a></nav></header>
+  <form class="filters" method="get"><label>Tipo<select name="tipo"><option value="">Todos</option><option value="filme" {{ 'selected' if tipo == 'filme' }}>Filmes</option><option value="serie" {{ 'selected' if tipo == 'serie' }}>Séries</option></select></label>
+    <label>Gênero<select name="genero"><option value="">Todos</option>{% for g in genres %}<option {{ 'selected' if genre == g }}>{{ g }}</option>{% endfor %}</select></label><button class="btn btn-primary">Filtrar</button></form>
+  {% if items %}<div class="grid">{% for it in items %}{{ card(it, state) }}{% endfor %}</div>
+  {% else %}<div class="empty-state"><span aria-hidden="true">♡</span><h3>{{ empty_title }}</h3><p>{{ empty_text }}</p><a href="{{ url_for('browse.home') }}" class="btn btn-primary">Explorar o catálogo</a></div>{% endif %}</section>{% endblock %}

@@ -1,0 +1,22 @@
+<section class="panel" id="midia"><h2>Vídeos</h2>
+<p class="hint">Cadastre uma linha por arquivo real. As qualidades exibidas no player são exatamente as cadastradas aqui.</p>
+<div class="table-wrap"><table><thead><tr><th>Qualidade</th><th>Formato</th><th>Codec</th><th>Áudio</th><th>Origem</th><th></th></tr></thead><tbody>
+{% for v in media.videos %}<tr><td>{{ v.quality }}</td><td>{{ v.format }}</td><td>{{ v.codec or '—' }}</td><td>{{ v.audio_lang }} ({{ v.audio_type }})</td><td><small>{{ 'arquivo enviado' if v.url.startswith('/midia/') else v.url[:50] }}</small></td>
+<td><form method="post" action="{{ url_for('admin.video_delete', vid=v.id) }}" data-confirm="Remover este vídeo?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm danger">Remover</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">Nenhum vídeo cadastrado — o título aparecerá como “indisponível” para reprodução.</td></tr>{% endfor %}</tbody></table></div>
+<form method="post" enctype="multipart/form-data" class="grid2" action="{{ url_for('admin.video_add', owner_kind=media.owner_kind, owner_id=media.owner_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Arquivo (MP4/WebM)<input type="file" name="file" accept="video/mp4,video/webm"></label>
+<label>…ou URL de reprodução autorizada<input name="url" placeholder="https://… (.mp4 ou .m3u8)"></label>
+<label>Qualidade<select name="quality">{% for q in media.qualities %}<option value="{{ q }}">{{ q }}</option>{% endfor %}</select></label>
+<label>Formato<select name="format">{% for f in media.formats %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select></label>
+<label>Codec<input name="codec" placeholder="h264, hevc, vp9…" maxlength="30"></label>
+<label>Idioma do áudio<input name="audio_lang" value="pt-BR" maxlength="12"></label>
+<label>Tipo de áudio<select name="audio_type">{% for t in media.audio_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></label>
+<div class="full"><button class="btn primary">Adicionar vídeo</button></div></form>
+<h2>Legendas</h2>
+<ul class="plain">{% for s in media.subtitles %}<li>{{ s.label }} <span class="muted">({{ s.lang }})</span>
+<form method="post" action="{{ url_for('admin.subtitle_delete', sid=s.id) }}" data-confirm="Remover esta legenda?" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm danger">Remover</button></form></li>{% else %}<li class="muted">Nenhuma legenda.</li>{% endfor %}</ul>
+<form method="post" enctype="multipart/form-data" class="grid2" action="{{ url_for('admin.subtitle_add', owner_kind=media.owner_kind, owner_id=media.owner_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Arquivo .vtt ou .srt<input type="file" name="file" accept=".vtt,.srt"></label><label>…ou URL<input name="url" placeholder="https://…vtt"></label>
+<label>Idioma<input name="lang" value="pt-BR" maxlength="12"></label><label>Nome exibido<input name="label" placeholder="Português (Brasil)" maxlength="60"></label>
+<div class="full"><button class="btn primary">Adicionar legenda</button></div></form></section>

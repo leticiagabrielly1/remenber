@@ -1,0 +1,120 @@
+/* ===== Remember — acessibilidade (WCAG 2.2 AA como meta) ===== */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-links{position:fixed;top:0;left:0;z-index:300}
+.skip-link{position:absolute;left:-9999px;top:8px;background:#fff;color:#04101f;padding:12px 18px;border-radius:0 0 10px 10px;font-weight:700;text-decoration:none;z-index:300}
+.skip-link:focus{left:8px}
+[hidden]{display:none!important}
+
+/* Foco sempre visível (o estilo original removia o contorno) */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #8ec9ff!important;outline-offset:3px!important;border-radius:6px}
+.check input:focus-visible+.check-ui{outline:3px solid #8ec9ff;outline-offset:2px}
+.auth-form input:focus-visible,.top-search input:focus-visible,.chat-compose input:focus-visible{outline:3px solid #8ec9ff!important;outline-offset:1px!important}
+main:focus,[tabindex="-1"]:focus{outline:none!important}
+.top-search:focus-within{box-shadow:0 0 0 3px #8ec9ff}
+.top-search input{outline:none}
+
+/* Cartões: ações visíveis ao focar pelo teclado, não só ao passar o mouse */
+.movie-card:focus-within .poster-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.movie-card:focus-within .poster{transform:translateY(-4px);border-color:rgba(113,180,255,.7)}
+.card-link{color:inherit;text-decoration:none}
+.card-link:hover,.card-link:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.text-link,.see-all{text-decoration:underline;text-underline-offset:3px}
+button.text-link{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:2px}
+.favorite-toggle{height:34px;width:34px}
+.more-btn,.round-btn{min-width:34px;min-height:34px}
+
+/* Formulários de autenticação com rótulos explícitos */
+.auth-form>label:not(.check){display:block;font-size:13px;color:#c3d3e8;margin-bottom:-6px}
+.auth-form input:not([type=checkbox]){font-size:14px;height:44px}
+.field-hint{color:#a9bbd2;font-size:12px;margin-top:-6px}
+.auth-form .eyebrow{font-size:12px}
+.auth-tabs button[aria-selected=true]{color:#fff;text-decoration:underline;text-underline-offset:6px}
+.show-pass{margin:-2px 0 2px}
+
+/* Mensagens */
+.flash-stack{padding:12px 6.3% 0}
+.flash{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flash-kind{font-weight:700}
+.flash button{margin-left:auto;background:none;border:1px solid currentColor;color:inherit;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:18px}
+.toast{font-size:14px}
+
+/* Painel de acessibilidade */
+.a11y-wrap{position:relative}
+.a11y-toggle{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(20,50,90,.6);border:1px solid rgba(160,196,240,.4);color:#fff;font-size:20px;cursor:pointer}
+.a11y-panel{position:absolute;right:0;top:calc(100% + 10px);width:290px;background:#0b1c33;border:1px solid rgba(143,174,216,.45);border-radius:14px;padding:18px;z-index:120;box-shadow:0 20px 50px #000a;display:grid;gap:10px}
+.a11y-panel h2{margin:0 0 4px;font:700 17px Manrope,sans-serif}
+.a11y-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.a11y-size{display:flex;align-items:center;gap:6px}
+.a11y-size output{min-width:44px;text-align:center;font-size:14px}
+.a11y-panel button{font:inherit;font-size:14px;color:#fff;background:#12294a;border:1px solid rgba(143,174,216,.4);border-radius:9px;padding:9px 12px;cursor:pointer;text-align:left}
+.a11y-size button{text-align:center;min-width:44px}
+.a11y-switch[aria-pressed=true]{background:#1b6fe0;border-color:#8ec9ff}
+.a11y-switch[aria-pressed=true]::after{content:' — ativado';font-weight:700}
+.a11y-hint{font-size:12px;color:#a9bbd2;margin:0}
+kbd{background:#12294a;border:1px solid rgba(143,174,216,.5);border-radius:4px;padding:1px 5px;font-size:.9em}
+
+/* Tamanho do texto (zoom proporcional, pois o layout original usa px) */
+html[data-text-size="1"]{zoom:1.1}
+html[data-text-size="2"]{zoom:1.25}
+html[data-text-size="3"]{zoom:1.4}
+
+/* Alto contraste */
+html.a11y-contrast{--bg:#000;--bg2:#000;--panel:#050505;--panel2:#0d0d0d;--light:#fff;--muted:#f1f5fb;--line:rgba(255,255,255,.6);--blue:#4aa3ff;--purple:#c4b5ff}
+html.a11y-contrast body{background:#000;color:#fff}
+html.a11y-contrast .topbar,html.a11y-contrast .side-menu{background:#000;border-color:#fff}
+html.a11y-contrast .btn,html.a11y-contrast .chip,html.a11y-contrast .round-btn,html.a11y-contrast button,html.a11y-contrast input,html.a11y-contrast select,html.a11y-contrast textarea{border:2px solid #fff!important}
+html.a11y-contrast .btn-primary,html.a11y-contrast .chip.active{background:#0b57d0!important;color:#fff}
+html.a11y-contrast .hero-shade{background:linear-gradient(90deg,#000 10%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.4))}
+html.a11y-contrast .poster-overlay{background:linear-gradient(0deg,#000,transparent 70%)}
+html.a11y-contrast a{color:#9fd0ff}
+html.a11y-contrast .movie-card a.card-link,html.a11y-contrast .brand,html.a11y-contrast .btn{color:#fff}
+html.a11y-contrast a:not(.btn):not(.brand):not(.avatar):not(.chip):not(.skip-link){text-decoration:underline}
+
+/* Destacar links */
+html.a11y-links a{text-decoration:underline!important;text-underline-offset:3px}
+
+/* Reduzir animações (preferência do sistema ou do menu) */
+html.a11y-reduce-motion *,html.a11y-reduce-motion *::before,html.a11y-reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a11y-reduce-motion .remember-splash{display:none}
+@media (prefers-reduced-motion:reduce){.remember-splash{display:none}}
+@media (prefers-contrast:more){:root{--muted:#e6eefb;--line:rgba(255,255,255,.45)}}
+@media (forced-colors:active){.btn,button,.chip{border:1px solid ButtonText}.poster-overlay{display:none}}
+
+/* Menu lateral fechado não deve ser alcançável pelo teclado */
+@media(max-width:800px){.side-menu:not(.open){visibility:hidden;transition:transform .22s,visibility 0s .22s}.side-menu.open{visibility:visible}}
+
+/* Carrossel: botão de pausa e pontos com indicador textual */
+.hero-arrows button{min-width:40px;min-height:40px}
+.carousel-dot{min-width:14px;min-height:14px}
+.carousel-dot[aria-current=true]{outline:2px solid #fff;outline-offset:2px}
+.hero-arrows #heroPause[aria-pressed=true] span{display:inline-block;transform:none}
+
+/* Quiz como grupo de rádios */
+.quiz-fieldset{border:0;margin:0;padding:0;min-width:0}
+.quiz-fieldset legend{font:700 24px Manrope,sans-serif;margin-bottom:18px;padding:0}
+.answer-option{position:relative;cursor:pointer;display:flex;align-items:center;gap:12px}
+.answer-option input{position:absolute;opacity:0;width:1px;height:1px}
+.answer-option:focus-within{outline:3px solid #8ec9ff;outline-offset:2px}
+.answer-option.chosen::after{content:'✓ Selecionada';margin-left:auto;font-weight:700;font-size:13px}
+.quiz-error{color:#ffd1dc;background:#4b2034;border-radius:8px;padding:10px 12px;margin:12px 0 0}
+.result-review{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;text-align:left;max-height:34vh;overflow:auto}
+.result-review li{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px}
+.result-review .verdict{font-weight:800}
+.quiz-progress span{display:block}
+
+/* Chat */
+.room-list{list-style:none;margin:8px 0 18px;padding:0;display:grid;gap:6px}
+.room-option{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font-size:14px}
+.room-option.active{background:rgba(22,134,255,.25);font-weight:700}
+.chat-room-name{display:inline;font:700 16px Manrope,sans-serif;margin:0 6px}
+.messages-list:focus-visible{outline:3px solid #8ec9ff!important}
+.chat-compose input{font-size:14px}
+
+/* Páginas de texto */
+.a11y-doc{padding:10px 6.3% 60px;max-width:900px;line-height:1.7;font-size:16px}
+.a11y-doc h2{font:700 22px Manrope,sans-serif;margin-top:28px}
+.a11y-doc li{margin-bottom:8px}
+.muted{color:#b5c4d9}
+
+/* VLibras não deve cobrir o conteúdo no celular */
+[vw]{z-index:90}

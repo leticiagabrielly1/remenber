@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Em manutenção — {{ site.site_name }}{% endblock %}{% block splash %}{% endblock %}
+{% block content %}<section class="auth-card"><h1>Voltamos já</h1><p>{{ site.maintenance_message }}</p><a class="text-link" href="{{ url_for('admin.login') }}">Acesso administrativo</a></section>{% endblock %}

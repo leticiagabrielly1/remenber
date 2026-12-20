@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% block title %}Quiz de cinema — Remember{% endblock %}{% block content %}
+<section class="subpage-hero quiz-hero">
+  <span class="eyebrow">DESAFIO DE CINEMA</span><h1>O que você <em>lembra?</em></h1>
+  <p>{{ questions|length }} perguntas rápidas. Responda e veja quantas histórias ficaram na memória.</p>
+  <div class="quiz-progress" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="quizProgress"><span id="quizProgressBar"></span></div>
+  <div class="quiz-progress-label"><span id="questionCounter" role="status">Pergunta 1 de {{ questions|length }}</span><span id="progressPercent">0%</span></div>
+</section>
+<section class="quiz-layout">
+  <form class="quiz-card" id="quizCard" data-questions='{{ questions|tojson }}' data-result-url="{{ url_for('social.quiz_result') }}" novalidate>
+    <div class="question-number" id="questionNumber" aria-hidden="true">01 <span>/ {{ '%02d'|format(questions|length) }}</span></div>
+    <fieldset class="quiz-fieldset" id="quizFieldset">
+      <legend id="questionText" tabindex="-1"></legend>
+      <div class="answer-list" id="answerList"></div>
+    </fieldset>
+    <p class="quiz-error" id="quizError" role="alert" hidden></p>
+    <div class="quiz-actions"><button type="button" id="quizBack" class="btn btn-glass" disabled><span aria-hidden="true">←</span> Voltar</button><button type="submit" id="quizNext" class="btn btn-primary">Próxima pergunta <span aria-hidden="true">→</span></button></div>
+  </form>
+  <aside class="quiz-aside" aria-label="Lembrete"><div class="remember-card-orbit" aria-hidden="true"><span>✦</span></div><span class="eyebrow">LEMBRETE</span><h2>Não precisa correr.</h2><p>Leia com calma e escolha a resposta que parece certa para você. Não há limite de tempo.</p><div class="quiz-stat"><span aria-hidden="true">✧</span><div><b>Seu resultado fica salvo</b><small>Entre na sua conta antes de finalizar.</small></div></div></aside>
+</section>
+<div class="result-modal" id="resultModal" aria-hidden="true">
+  <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <button type="button" class="modal-close" data-close-result aria-label="Fechar resultado"><span aria-hidden="true">×</span></button>
+    <div class="result-orbit" aria-hidden="true"><span>✦</span></div><span class="eyebrow">QUIZ CONCLUÍDO</span>
+    <h2 id="resultTitle">Você acertou <b id="resultScore">0</b> de <span id="resultTotal">{{ questions|length }}</span>!</h2>
+    <p id="resultMessage">Toda história merece uma segunda olhada.</p>
+    <ol class="result-review" id="resultReview" aria-label="Revisão das respostas"></ol>
+    <button type="button" class="btn btn-primary" id="retryQuiz">Tentar de novo</button><a class="text-link" href="{{ url_for('browse.home') }}">Voltar para o catálogo</a>
+  </div>
+</div>
+{% endblock %}

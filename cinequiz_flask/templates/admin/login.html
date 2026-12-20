@@ -1,0 +1,8 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entrar — Administração</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"></head><body class="admin-body login-page">
+<main class="login-card"><h1>✦ {{ site.site_name }} <small>administração</small></h1>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for c, m in messages %}<div class="flash {{ c }}" role="alert">{{ m }}</div>{% endfor %}{% endwith %}
+{% if not configured %}<p class="flash info">Administrador principal não configurado. Rode <code>python gerar_hash.py</code> e preencha o <code>.env</code>. Editores/administradores cadastrados no banco ainda podem entrar.</p>{% endif %}
+<form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.args.get('next','') }}">
+<label>E-mail<input type="email" name="email" required autocomplete="username"></label><label>Senha<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn primary" type="submit">Entrar</button></form><p><a href="{{ url_for('browse.home') }}">← Voltar ao site</a></p></main></body></html>

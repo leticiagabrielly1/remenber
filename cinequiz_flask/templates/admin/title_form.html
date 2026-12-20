@@ -1,0 +1,24 @@
+{% extends 'admin/base.html' %}{% block title %}{{ 'Editar' if editing else 'Novo' }} {{ 'filme' if kind == 'movie' else 'série' }}{% endblock %}
+{% block content %}<h1>{{ 'Editar' if editing else 'Novo' }} {{ 'filme' if kind == 'movie' else 'série' }}{% if editing %}: {{ item.title }}{% endif %}</h1>
+{% if error_list %}<div class="flash error" role="alert"><b>Corrija:</b><ul>{% for e in error_list %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% macro f(name, label, type='text', hint='') %}<label class="{{ 'bad' if errors.get(name) }}">{{ label }}<input type="{{ type }}" name="{{ name }}" value="{{ form.get(name, '') }}" {{ 'aria-invalid=true' if errors.get(name) }}>{% if hint %}<small>{{ hint }}</small>{% endif %}</label>{% endmacro %}
+<form method="post" enctype="multipart/form-data" class="panel grid2">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{{ f('title', 'Título *') }}{{ f('year', 'Ano *', 'number') }}
+<label>Gênero *<input name="genre" list="genreList" value="{{ form.get('genre','') }}"><datalist id="genreList">{% for g in genres %}<option value="{{ g }}">{% endfor %}</datalist></label>
+<label>Classificação<select name="age">{% for a in ages %}<option {{ 'selected' if form.get('age') == a }}>{{ a }}</option>{% endfor %}</select></label>
+{{ f('rating', 'Nota (0–10)', 'text') }}{% if kind == 'movie' %}{{ f('duration', 'Duração', 'text', 'Ex.: 2h 15min') }}{% else %}<span></span>{% endif %}
+{{ f('director', 'Diretor' if kind == 'movie' else 'Criador / diretor') }}{{ f('cast_list', 'Elenco (separado por vírgulas)') }}
+<label class="full {{ 'bad' if errors.get('description') }}">Sinopse *<textarea name="description" rows="4">{{ form.get('description','') }}</textarea></label>
+{{ f('trailer', 'Trailer (ID ou link do YouTube)') }}<span></span>
+<label>Pôster (upload PNG/JPG/WEBP, até 4 MB)<input type="file" name="poster_url_file" accept="image/*"></label>{{ f('poster_url', '…ou endereço do pôster') }}
+<label>Banner (upload)<input type="file" name="banner_url_file" accept="image/*"></label>{{ f('banner_url', '…ou endereço do banner') }}
+{{ f('available_from', 'Disponível a partir de', 'date') }}{{ f('available_until', 'Disponível até', 'date') }}
+<fieldset class="full"><legend>Categorias</legend><div class="checks">{% for c in all_categories %}<label><input type="checkbox" name="categories" value="{{ c.id }}" {{ 'checked' if c.id|string in checked }}> {{ c.name }}</label>{% else %}<span class="muted">Crie categorias na área Categorias.</span>{% endfor %}</div></fieldset>
+<label class="full check"><input type="checkbox" name="featured" value="1" {{ 'checked' if form.get('featured') }}> Destacar na página inicial (banner principal)</label>
+<div class="full actions"><button class="btn primary" name="action" value="publish">{{ 'Salvar e publicar' if editing else 'Publicar' }}</button>
+<button class="btn" name="action" value="draft">Salvar como rascunho</button>{% if editing %}<button class="btn" name="action" value="save">Salvar (manter status: {{ 'publicado' if item.published else 'rascunho' }})</button>{% endif %}
+<a class="btn" href="{{ url_for('admin.contents') }}">Cancelar</a></div></form>
+{% if editing and kind == 'movie' %}{% include 'admin/_media.html' %}{% endif %}
+{% if editing and kind == 'series' %}<p><a class="btn primary" href="{{ url_for('admin.series_manage', sid=item.id) }}">Gerenciar temporadas e episódios</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Histórico — {{ site.site_name }}{% endblock %}
+{% block content %}<section class="browse"><header class="browse-head"><div><span class="eyebrow">PERFIL {{ profile['name']|upper }}</span><h1>Histórico</h1></div>
+  <nav class="lib-tabs" aria-label="Área pessoal"><a href="{{ url_for('library.my_list') }}">Minha lista</a><a href="{{ url_for('library.liked') }}">Curtidos</a><a href="{{ url_for('library.history') }}" aria-current="page">Histórico</a></nav></header>
+  {% if entries %}<form method="post" action="{{ url_for('library.history_clear') }}" data-confirm="Limpar todo o histórico deste perfil?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline danger" type="submit">Limpar histórico</button></form>
+  <ul class="hist">{% for e in entries %}<li class="hist-item">
+    <a class="hist-thumb" href="{{ e.watch_url }}" style="--h:{{ e.item.hue }}">{% if e.item.cover %}<img src="{{ e.item.cover }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}<i class="rcard-progress"><b style="width:{{ e.pct }}%"></b></i></a>
+    <div class="hist-copy"><h2><a href="{{ e.item.url }}">{{ e.item.title }}</a></h2><p>{{ e.ep_label }}{{ ' · ' if e.ep_label }}Última reprodução: {{ e.when|localtime }} · {{ e.pct }}% assistido</p></div>
+    <div class="row"><a class="btn btn-glass" href="{{ e.watch_url }}">▶ {{ 'Rever' if e.pct >= 100 else 'Continuar' }}</a>
+      <form method="post" action="{{ url_for('library.history_remove', cid=e.item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Remover<span class="sr-only"> {{ e.item.title }}</span></button></form></div></li>{% endfor %}</ul>
+  {% else %}<div class="empty-state"><span aria-hidden="true">↺</span><h3>Nada por aqui ainda</h3><p>Os títulos que você assistir aparecem aqui.</p></div>{% endif %}</section>{% endblock %}

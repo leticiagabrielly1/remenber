@@ -1,0 +1,4 @@
+{% extends 'admin/base.html' %}{% block title %}Itens da seção{% endblock %}
+{% block content %}<h1>Seção: {{ section.title }}</h1><form method="post" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<p class="hint">Marque os títulos. A ordem segue a lista abaixo (alfabética).</p><div class="checks cols3">{% for i in items %}<label><input type="checkbox" name="items" value="{{ i.id }}" {{ 'checked' if i.id in selected }}> {{ i.title }}</label>{% endfor %}</div>
+<div class="actions"><button class="btn primary">Salvar</button><a class="btn" href="{{ url_for('admin.home_manager') }}">Voltar</a></div></form>{% endblock %}

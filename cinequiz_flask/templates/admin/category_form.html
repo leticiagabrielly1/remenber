@@ -1,0 +1,5 @@
+{% extends 'admin/base.html' %}{% block title %}Categoria {{ category.name }}{% endblock %}
+{% block content %}<h1>Categoria: {{ category.name }}</h1><form method="post" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="inline-form"><label>Nome<input name="name" value="{{ category.name }}" maxlength="40" required></label><label class="check"><input type="checkbox" name="visible" value="1" {{ 'checked' if category.visible }}> Visível no site</label></div>
+<fieldset><legend>Filmes e séries nesta categoria</legend><div class="checks cols3">{% for i in items %}<label><input type="checkbox" name="items" value="{{ i.id }}" {{ 'checked' if i.id in selected }}> {{ i.title }} <small class="muted">({{ i.type_label }})</small></label>{% endfor %}</div></fieldset>
+<div class="actions"><button class="btn primary">Salvar</button><a class="btn" href="{{ url_for('admin.categories') }}">Voltar</a></div></form>{% endblock %}

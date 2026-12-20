@@ -1,0 +1,13 @@
+{% extends 'admin/base.html' %}{% block title %}Configurações{% endblock %}
+{% block content %}<h1>Configurações gerais</h1>
+<form method="post" enctype="multipart/form-data" class="panel grid2"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Nome da plataforma<input name="site_name" value="{{ s.site_name }}" maxlength="30" required></label><label>Slogan<input name="tagline" value="{{ s.tagline }}" maxlength="80"></label>
+<label>Logotipo (PNG/JPG/WEBP)<input type="file" name="logo_file" accept="image/*">{% if s.logo_url %}<small>Atual: <img src="{{ s.logo_url }}" alt="" height="24"> <label class="check"><input type="checkbox" name="remove_logo" value="1"> remover</label></small>{% endif %}</label>
+<label class="full">Mensagem de aviso no topo do site (vazio = sem aviso)<input name="announcement" value="{{ s.announcement }}" maxlength="240"></label>
+<label class="check"><input type="checkbox" name="allow_registration" value="1" {{ 'checked' if s.allow_registration == '1' }}> Permitir novos cadastros</label>
+<label class="check"><input type="checkbox" name="maintenance" value="1" {{ 'checked' if s.maintenance == '1' }}> Modo de manutenção (só administradores acessam o site)</label>
+<label class="full">Mensagem de manutenção<input name="maintenance_message" value="{{ s.maintenance_message }}" maxlength="240"></label>
+<div class="full"><button class="btn primary">Salvar configurações</button> <small class="muted">Disponibilidade por título (datas) fica em cada filme/série; banners em “Página inicial”.</small></div></form>
+<section class="panel" id="backup"><h2>Backup do banco SQLite</h2>{% if 'backup' in admin_perms %}<form method="post" action="{{ url_for('admin.backup_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn primary">Criar backup agora</button></form>
+<p class="hint">Um backup também é criado automaticamente antes de qualquer migração. Mantemos os 20 mais recentes.</p>
+<ul class="plain">{% for b in backups %}<li><a href="{{ url_for('admin.backup_download', name=b.name) }}">{{ b.name }}</a> <span class="muted">{{ b.date }} · {{ (b.size / 1024)|round|int }} KB</span></li>{% else %}<li class="muted">Nenhum backup.</li>{% endfor %}</ul>{% endif %}</section>{% endblock %}

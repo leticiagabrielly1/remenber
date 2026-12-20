@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Segredos e dados locais: nunca vão para o GitHub
+.env
+*.db
+*.db-shm
+*.db-wal
+backups/*
+!backups/.gitkeep
+
+# Arquivos enviados pelo painel (imagens, vídeos, legendas)
+static/uploads/*
+!static/uploads/.gitkeep
+media/*
+!media/.gitkeep
+# media/demo traz os vídeos de teste da série de demonstração e deve ir junto com o projeto
+!media/demo/
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.idea/

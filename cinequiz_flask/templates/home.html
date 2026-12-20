@@ -1,0 +1,41 @@
+{% extends 'base.html' %}{% from '_macros.html' import rail, age_badge %}
+{% block title %}{{ site.site_name }} — {{ site.tagline }}{% endblock %}
+{% block content %}
+{% if slides %}{% set first = slides[0] %}
+<section class="hero" id="hero" aria-roledescription="carrossel" aria-label="Títulos em destaque" data-slides='{{ slides|tojson }}'>
+  <div class="hero-bg" id="heroBg" aria-hidden="true" style="{% if first.image %}--img:url('{{ first.image }}');{% endif %}--hue:{{ first.hue }}"></div><div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-content" id="heroLive">
+    <span class="hero-tag"><i aria-hidden="true"></i> <span id="heroKicker">{{ first.kicker }}</span></span>
+    <h1 id="heroTitle">{{ first.title }}</h1>
+    <div class="hero-meta" id="heroMeta">{% if first.year %}<span>{{ first.year }}</span>{% endif %}{% if first.genre %}<span>{{ first.genre }}</span>{% endif %}{% if first.age %}{{ age_badge(first.age) }}{% endif %}{% if first.rating %}<span class="star">★ {{ first.rating }}</span>{% endif %}</div>
+    <p class="hero-description" id="heroDescription">{{ first.description }}</p>
+    <div class="hero-buttons">
+      <a class="btn btn-primary btn-lg" id="heroPlay" href="{{ first.play_url or '#' }}" {% if not first.play_url %}hidden{% endif %}><span aria-hidden="true">▶</span> Assistir agora</a>
+      <button type="button" class="btn btn-primary btn-lg" id="heroTrailer" data-trailer="{{ first.trailer }}" data-title="{{ first.title }}" {% if first.play_url or not first.trailer %}hidden{% endif %}><span aria-hidden="true">▶</span> Assistir trailer</button>
+      <a class="btn btn-glass btn-lg" id="heroInfo" href="{{ first.url }}" {% if not first.url or first.url == '#' %}hidden{% endif %}><span aria-hidden="true">ⓘ</span> Mais informações</a>
+      <button type="button" class="btn btn-glass btn-lg" id="heroList" data-toggle="list" data-cid="{{ first.cid }}" data-label-on="Na minha lista" data-label-off="Adicionar à minha lista" aria-pressed="{{ 'true' if first.in_list else 'false' }}" {% if not first.cid %}hidden{% endif %}><span aria-hidden="true">{{ '✓' if first.in_list else '+' }}</span> <span class="lbl">{{ 'Na minha lista' if first.in_list else 'Adicionar à minha lista' }}</span></button>
+    </div>
+  </div>
+  <div class="hero-controls"><div class="carousel-dots" id="heroDots" role="group" aria-label="Escolher destaque"></div>
+    <div class="hero-arrows"><button type="button" id="heroPause" aria-pressed="false" aria-label="Pausar rotação dos destaques"><span aria-hidden="true">❚❚</span></button>
+      <button type="button" id="heroPrev" aria-label="Destaque anterior"><span aria-hidden="true">‹</span></button><button type="button" id="heroNext" aria-label="Próximo destaque"><span aria-hidden="true">›</span></button></div></div>
+</section>
+{% endif %}
+
+{% if anonymous and not user %}
+<section class="cta-strip"><div><strong>Entre para assistir, montar sua lista e continuar de onde parou.</strong><span>Cada pessoa da casa tem seu perfil, com histórico e recomendações próprios.</span></div><a class="btn btn-primary" href="{{ url_for('auth.register') }}">Criar conta grátis</a></section>
+{% elif user and not profile %}
+<section class="cta-strip"><div><strong>Quem está assistindo?</strong><span>Escolha um perfil para ver sua lista e recomendações.</span></div><a class="btn btn-primary" href="{{ url_for('profiles.select') }}">Escolher perfil</a></section>
+{% endif %}
+
+<div class="rails" id="catalogo">
+{% for row in rows %}
+  {{ rail(row.id, row.title, row['items'], state) }}
+  {% if loop.index == 2 and promos %}<div class="promos">{% for b in promos %}
+    <a class="promo" href="{{ b.link_url or '#' }}" style="{% if b.image_url %}background-image:linear-gradient(90deg,rgba(4,6,13,.92),rgba(4,6,13,.35)),url('{{ b.image_url }}'){% endif %}"><strong>{{ b.title }}</strong>{% if b.subtitle %}<span>{{ b.subtitle }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}
+{% else %}
+  <div class="empty-state"><span aria-hidden="true">🎬</span><h3>O catálogo ainda está vazio</h3><p>Cadastre filmes e séries pelo painel administrativo.</p></div>
+{% endfor %}
+</div>
+{% include '_trailer.html' %}
+{% endblock %}

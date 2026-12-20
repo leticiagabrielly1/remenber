@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04060d">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/accessibility.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/remember.css') }}">
+  <script>try{var p=JSON.parse(localStorage.getItem('rememberA11y')||'{}');var c=document.documentElement.classList;if(p.contrast)c.add('a11y-contrast');if(p.links)c.add('a11y-links');if(p.motion)c.add('a11y-reduce-motion');if(p.size)document.documentElement.dataset.textSize=p.size;}catch(e){}</script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="skip-links">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+    <a class="skip-link" href="#searchInput">Ir para a busca</a>
+    <a class="skip-link" href="#menuPrincipal">Ir para o menu</a>
+  </div>
+  {% block splash %}<div class="remember-splash" id="rememberSplash" aria-hidden="true">
+    <div class="remember-orbit"><span class="remember-star">✦</span></div><strong>{{ site.site_name }}</strong><small>{{ site.tagline }}</small>
+  </div>{% endblock %}
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="{{ url_for('browse.home') }}" aria-label="{{ site.site_name }} — página inicial">
+      {% if site.logo_url %}<img class="brand-logo" src="{{ site.logo_url }}" alt="">{% else %}<span class="brand-mark" aria-hidden="true">✦</span>{% endif %}<span>{{ site.site_name }}</span></a>
+    <button type="button" class="mobile-menu" id="mobileMenu" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="menuPrincipal"><span aria-hidden="true">☰</span></button>
+    <nav class="main-nav" id="menuPrincipal" aria-label="Principal">
+      <form class="nav-search" role="search" action="{{ url_for('browse.search_page') }}" method="get">
+        <label class="sr-only" for="navSearchInput">Buscar por título, ator, diretor, gênero ou palavra-chave</label>
+        <input id="navSearchInput" type="search" name="q" placeholder="Buscar títulos, atores, diretores…" value="{{ request.args.get('q', '') if request.endpoint == 'browse.search_page' else '' }}" autocomplete="off">
+        <button type="submit" aria-label="Buscar"><span aria-hidden="true">⌕</span></button>
+      </form>
+      {% set ep = request.endpoint or '' %}
+      <a href="{{ url_for('browse.home') }}" {% if ep == 'browse.home' %}aria-current="page" class="selected"{% endif %}>Início</a>
+      <a href="{{ url_for('browse.series_list') }}" {% if ep == 'browse.series_list' %}aria-current="page" class="selected"{% endif %}>Séries</a>
+      <a href="{{ url_for('browse.movies_page') }}" {% if ep == 'browse.movies_page' %}aria-current="page" class="selected"{% endif %}>Filmes</a>
+      <a href="{{ url_for('browse.animations_page') }}" {% if ep == 'browse.animations_page' %}aria-current="page" class="selected"{% endif %}>Animações</a>
+      <a href="{{ url_for('browse.documentaries_page') }}" {% if ep == 'browse.documentaries_page' %}aria-current="page" class="selected"{% endif %}>Documentários</a>
+      <a href="{{ url_for('library.my_list') }}" {% if ep == 'library.my_list' %}aria-current="page" class="selected"{% endif %}>Minha lista</a>
+      <a href="{{ url_for('social.quiz') }}" {% if ep == 'social.quiz' %}aria-current="page" class="selected"{% endif %}>Quiz</a>
+      <a href="{{ url_for('social.room_redirect') }}" {% if ep and ep.startswith('social.room') %}aria-current="page" class="selected"{% endif %}>Chat</a>
+    </nav>
+    <form class="top-search" id="busca" role="search" action="{{ url_for('browse.search_page') }}" method="get">
+      <label class="sr-only" for="searchInput">Buscar por título, ator, diretor, gênero ou palavra-chave</label>
+      <span aria-hidden="true">⌕</span>
+      <input id="searchInput" type="search" name="q" placeholder="Títulos, atores, diretores…" value="{{ request.args.get('q', '') }}" autocomplete="off" aria-autocomplete="list" aria-controls="searchResults">
+      <ul class="search-results" id="searchResults" role="listbox" hidden></ul>
+    </form>
+    <div class="a11y-wrap">
+      <button type="button" class="icon-btn a11y-toggle" id="a11yToggle" aria-expanded="false" aria-controls="a11yPanel"><span aria-hidden="true">♿</span><span class="sr-only">Opções de acessibilidade</span></button>
+      <div class="a11y-panel" id="a11yPanel" role="group" aria-labelledby="a11yTitle" hidden>
+        <h2 id="a11yTitle">Acessibilidade</h2>
+        <div class="a11y-row"><span id="a11ySizeLabel">Tamanho do texto</span>
+          <div class="a11y-size" role="group" aria-labelledby="a11ySizeLabel"><button type="button" data-a11y-size="down" aria-label="Diminuir texto">A−</button><output id="a11ySizeValue" aria-live="polite">100%</output><button type="button" data-a11y-size="up" aria-label="Aumentar texto">A+</button></div></div>
+        <button type="button" class="a11y-switch" data-a11y="contrast" aria-pressed="false">Alto contraste</button>
+        <button type="button" class="a11y-switch" data-a11y="links" aria-pressed="false">Destacar links</button>
+        <button type="button" class="a11y-switch" data-a11y="motion" aria-pressed="false">Reduzir animações</button>
+        <button type="button" class="a11y-reset" id="a11yReset">Restaurar padrão</button>
+        <p class="a11y-hint">Dica: use <kbd>Tab</kbd> para navegar, <kbd>Enter</kbd> para ativar e <kbd>Esc</kbd> para fechar janelas.</p>
+      </div>
+    </div>
+    {% if user %}
+      <div class="profile-menu">
+        <button type="button" class="profile-btn" id="profileBtn" aria-expanded="false" aria-controls="profileDrop" aria-label="Menu do perfil{% if profile %} {{ profile['name'] }}{% endif %}">
+          {% if profile %}{% from '_macros.html' import avatar %}{{ avatar(profile) }}<span class="pname">{{ profile['name'] }}</span>{% else %}<span class="avatar" aria-hidden="true">{{ user['name'][0]|upper }}</span>{% endif %}<span aria-hidden="true">▾</span></button>
+        <div class="profile-drop" id="profileDrop" hidden>
+          {% if profile %}<a href="{{ url_for('library.my_list') }}">Minha lista</a><a href="{{ url_for('library.liked') }}">Curtidos</a><a href="{{ url_for('library.history') }}">Histórico</a><hr>{% endif %}
+          <a href="{{ url_for('profiles.switch') }}">Trocar de perfil</a><a href="{{ url_for('profiles.manage') }}">Gerenciar perfis</a><a href="{{ url_for('auth.account') }}">Conta e senha</a>
+          {% if is_admin_session %}<a href="{{ url_for('admin.dashboard') }}">Painel administrativo</a>{% endif %}<hr>
+          <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Sair da conta</button></form>
+        </div>
+      </div>
+    {% else %}
+      <div class="user-actions"><a class="btn btn-outline" href="{{ url_for('auth.login_page') }}">Entrar</a><a class="btn btn-primary" href="{{ url_for('auth.register') }}">Criar conta</a></div>
+    {% endif %}
+  </header>
+
+  <main class="page-content" id="conteudo" tabindex="-1">
+    {% if site.announcement %}<div class="announcement" role="note"><span aria-hidden="true">📣</span> {{ site.announcement }}</div>{% endif %}
+    {% if user and not user['email_verified'] %}<div class="announcement verify" role="note">Confirme seu e-mail pelo link que enviamos.
+      <form method="post" action="{{ url_for('auth.resend_verification') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-link" type="submit">Reenviar link</button></form></div>{% endif %}
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+    <div class="flash-stack">{% for category,message in messages %}
+      <div class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+        <span class="flash-kind">{{ {'error':'Erro:','success':'Sucesso:','info':'Aviso:'}.get(category,'Aviso:') }}</span> {{ message }}
+        <button type="button" data-dismiss-flash aria-label="Fechar mensagem"><span aria-hidden="true">×</span></button></div>{% endfor %}</div>
+    {% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+    {% block footer %}<footer class="footer"><a class="brand small-brand" href="{{ url_for('browse.home') }}"><span class="brand-mark" aria-hidden="true">✦</span><span>{{ site.site_name }}</span></a><span>{{ site.tagline }}</span><a href="{{ url_for('social.accessibility') }}">Acessibilidade</a><span>© 2026 {{ site.site_name }}</span></footer>{% endblock %}
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script>window.CINE_CONFIG={loggedIn:{{ 'true' if user else 'false' }},hasProfile:{{ 'true' if profile else 'false' }},loginUrl:{{ url_for('auth.login_page')|tojson }},searchUrl:{{ url_for('browse.search_api')|tojson }}};</script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+  {% if vlibras_enabled %}
+  <div vw class="enabled"><div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script>
+  <script>window.addEventListener('load',function(){try{if(window.VLibras)new window.VLibras.Widget('https://vlibras.gov.br/app');}catch(e){}});</script>
+  {% endif %}
+</body>
+</html>

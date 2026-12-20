@@ -1,0 +1,4 @@
+{% extends 'admin/base.html' %}{% block title %}Registros{% endblock %}
+{% block content %}<h1>Registro de ações administrativas <small>{{ total }}</small></h1><div class="table-wrap"><table><thead><tr><th>Data (UTC)</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Detalhe</th><th>IP</th></tr></thead><tbody>
+{% for l in logs %}<tr><td>{{ l.created_at|localtime }}</td><td>{{ l.admin }}</td><td>{{ l.action }}</td><td>{{ l.target }}</td><td>{{ l.detail }}</td><td>{{ l.ip }}</td></tr>{% else %}<tr><td colspan="6" class="muted">Nada registrado.</td></tr>{% endfor %}</tbody></table></div>
+{% if pages > 1 %}<nav class="pager">{% for p in range(1, pages + 1) %}<a class="btn sm {{ 'primary' if p == page }}" href="{{ url_for('admin.logs', pagina=p) }}">{{ p }}</a>{% endfor %}</nav>{% endif %}{% endblock %}
